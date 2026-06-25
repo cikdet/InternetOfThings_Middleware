@@ -1,0 +1,51 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:latest
+    ports:
+      - 1883:1883
+      - 9001:9001
+    volumes:
+      - ./configuration/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - ./configuration/mosquitto/password.txt:/mosquitto/config/password.txt
+    networks:
+      - iotstack
+
+  influxdb:
+    image: influxdb:latest
+    environment:
+      - TZ=Asia/Kuala_Lumpur
+      - DOCKER_INFLUXDB_INIT_USERNAME=admin
+      - DOCKER_INFLUXDB_INIT_PASSWORD=password
+      - DOCKER_INFLUXDB_INIT_ORG=my-organisation
+      - DOCKER_INFLUXDB_INIT_BUCKET=iot-sensors
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=A8C2B071-35F6-43F8-9F51-C5F584B2366B
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+    ports:
+      - 8086:8086
+    networks:
+      - iotstack
+
+  nodered:
+    image: nodered/node-red:latest
+    environment:
+      - TZ=Asia/Kuala_Lumpur
+    ports:
+      - 1880:1880
+    volumes:
+      - ./configuration/nodered/settings.js:/data/settings.js
+    networks:
+      - iotstack
+
+  grafana:
+    image: grafana/grafana:latest
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=password
+      - TZ=Asia/Kuala_Lumpur
+    ports:
+      - 3000:3000
+    networks:
+      - iotstack
+
+networks:
+  iotstack:
+    driver: bridge
